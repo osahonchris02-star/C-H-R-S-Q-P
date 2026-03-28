@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C-H-R — How Much Do You Know Me?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Sora:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+--bg:#09090f;--surface:#111118;--card:#18181f;--border:rgba(255,255,255,0.06);
+--gold:#f0c040;--gold2:#e8a020;--purple:#9b6bff;--teal:#3de8b8;--pink:#ff6bb5;
+--text:#f0ede6;--muted:#7a7890;--radius:18px;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(155,107,255,0.08),transparent),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(240,192,64,0.07),transparent);pointer-events:none;z-index:0;}
+.wrap{max-width:820px;margin:0 auto;padding:48px 20px 80px;position:relative;z-index:1;}
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px;}
+.logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;letter-spacing:0.04em;}
+.logo span{color:var(--gold);}
+.nav-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;}
+.nav-tab{padding:8px 18px;border-radius:9px;font-size:13px;cursor:pointer;color:var(--muted);transition:all .2s;border:none;background:transparent;font-family:'Sora',sans-serif;}
+.nav-tab.active{background:var(--gold);color:#09090f;font-weight:600;}
+.hero{text-align:center;margin-bottom:56px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(240,192,64,0.08);border:1px solid rgba(240,192,64,0.2);border-radius:100px;padding:6px 16px;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,7vw,68px);font-weight:900;line-height:1.05;margin-bottom:16px;}
+.hero h1 em{font-style:italic;color:var(--gold);}
+.hero p{font-size:16px;color:var(--muted);font-weight:300;max-width:440px;margin:0 auto 32px;line-height:1.65;}
+.step-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:7px 16px;border-radius:100px;font-size:12px;border:1px solid var(--border);color:var(--muted);}
+.pill b{color:var(--gold);font-weight:600;}
+.page{display:none;} .page.active{display:block;}
+.owner-card{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:40px;position:relative;overflow:hidden;}
+.owner-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--gold),var(--teal));}
+.owner-avatar{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,var(--purple),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:#09090f;flex-shrink:0;}
+.owner-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;margin-bottom:4px;}
+.owner-title{font-size:12px;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px;}
+.owner-bio{font-size:14px;color:var(--muted);line-height:1.6;font-weight:300;}
+.section-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+.section-sub{font-size:14px;color:var(--muted);margin-bottom:28px;font-weight:300;}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:16px;position:relative;}
+.q-label{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--purple);margin-bottom:14px;}
+.q-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.q-input:focus{border-color:rgba(240,192,64,0.4);}
+.q-input::placeholder{color:var(--muted);}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.opt-input-wrap{display:flex;align-items:center;gap:8px;}
+.opt-letter{width:28px;height:28px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex-shrink:0;font-family:'Playfair Display',serif;}
+.opt-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:'Sora',sans-serif;font-size:13px;outline:none;}
+.opt-input:focus{border-color:rgba(240,192,64,0.3);}
+.opt-input::placeholder{color:var(--muted);}
+.correct-row{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.correct-row label{font-size:12px;color:var(--muted);}
+.correct-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Sora',sans-serif;font-size:13px;padding:6px 10px;outline:none;}
+.remove-btn{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:8px;background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.2);color:#ff6b6b;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.remove-btn:hover{background:rgba(255,107,107,0.2);}
+.add-btn{width:100%;padding:16px;border-radius:14px;border:1.5px dashed rgba(240,192,64,0.3);background:rgba(240,192,64,0.03);color:var(--gold);font-family:'Sora',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;margin-bottom:28px;}
+.add-btn:hover{border-color:rgba(240,192,64,0.6);background:rgba(240,192,64,0.07);}
+.gen-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:28px;}
+.gen-box .section-title{margin-bottom:20px;}
+.name-input-wrap{display:flex;gap:12px;margin-bottom:20px;}
+.gen-name-in{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;}
+.gen-name-in:focus{border-color:rgba(240,192,64,0.4);}
+.gen-name-in::placeholder{color:var(--muted);}
+.gen-btn{padding:12px 28px;border-radius:12px;background:var(--gold);color:#09090f;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.gen-btn:hover{background:var(--gold2);transform:translateY(-1px);}
+.link-box{background:var(--surface);border:1px solid rgba(240,192,64,0.2);border-radius:12px;padding:14px 16px;font-size:12px;color:var(--gold);word-break:break-all;margin-bottom:12px;font-family:monospace;line-height:1.6;display:none;}
+.copy-btn{padding:10px 22px;border-radius:10px;background:rgba(240,192,64,0.1);border:1px solid rgba(240,192,64,0.3);color:var(--gold);font-family:'Sora',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;display:none;}
+.copy-btn:hover{background:rgba(240,192,64,0.2);}
+.quiz-hero{text-align:center;margin-bottom:40px;}
+.quiz-from{font-size:13px;color:var(--muted);margin-bottom:8px;letter-spacing:0.05em;}
+.quiz-h{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,44px);font-weight:900;margin-bottom:10px;}
+.quiz-h span{color:var(--gold);}
+.quiz-sub{font-size:15px;color:var(--muted);font-weight:300;}
+.progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.progress-label{font-size:12px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.progress-frac{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);}
+.prog-bg{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:36px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--gold));border-radius:4px;transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.qz-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:36px 36px 28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.qz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--gold),var(--teal));}
+.qz-num{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--purple);margin-bottom:16px;}
+.qz-text{font-family:'Playfair Display',serif;font-size:clamp(18px,3vw,24px);font-weight:700;line-height:1.35;margin-bottom:28px;}
+.options{display:grid;gap:10px;}
+.opt{display:flex;align-items:center;gap:14px;padding:15px 18px;background:var(--surface);border:1.5px solid var(--border);border-radius:13px;cursor:pointer;transition:all .25s;}
+.opt:hover{border-color:rgba(240,192,64,0.35);background:#1e1e2c;}
+.opt.selected{border-color:var(--gold);background:rgba(240,192,64,0.07);}
+.opt-l{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex-shrink:0;transition:all .25s;font-family:'Playfair Display',serif;}
+.opt.selected .opt-l{background:var(--gold);border-color:var(--gold);color:#09090f;}
+.opt-t{font-size:14px;line-height:1.4;}
+.opt.selected .opt-t{color:var(--gold);}
+.qz-nav{display:flex;gap:12px;}
+.qz-back{flex:1;padding:14px;border-radius:13px;background:var(--card);border:1px solid var(--border);color:var(--muted);font-family:'Sora',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;}
+.qz-back:hover{color:var(--text);border-color:rgba(255,255,255,0.15);}
+.qz-next{flex:2;padding:14px;border-radius:13px;background:var(--gold);color:#09090f;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:all .2s;}
+.qz-next:hover{background:var(--gold2);transform:translateY(-2px);}
+.qz-next:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.result-box{text-align:center;animation:fadeUp .6s ease both;}
+.result-icon{font-size:64px;margin-bottom:20px;}
+.result-score{font-family:'Playfair Display',serif;font-size:clamp(52px,10vw,90px);font-weight:900;color:var(--gold);line-height:1;}
+.result-total{font-size:18px;color:var(--muted);margin-bottom:8px;}
+.result-msg{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,34px);font-weight:700;margin-bottom:12px;}
+.result-sub{font-size:15px;color:var(--muted);font-weight:300;max-width:480px;margin:0 auto 36px;line-height:1.65;}
+.breakdown{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;text-align:left;margin-bottom:28px;}
+.breakdown h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:20px;}
+.br-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.br-q{flex:1;font-size:13px;color:var(--muted);line-height:1.4;}
+.br-badge{padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;flex-shrink:0;}
+.br-badge.correct{background:rgba(61,232,184,0.15);color:var(--teal);border:1px solid rgba(61,232,184,0.25);}
+.br-badge.wrong{background:rgba(255,107,107,0.1);color:#ff6b6b;border:1px solid rgba(255,107,107,0.2);}
+.retake-btn{padding:15px 40px;border-radius:13px;background:transparent;border:2px solid var(--gold);color:var(--gold);font-family:'Sora',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;}
+.retake-btn:hover{background:var(--gold);color:#09090f;transform:translateY(-2px);}
+.about-wrap{max-width:600px;margin:0 auto;}
+.about-banner{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:40px;text-align:center;margin-bottom:28px;position:relative;overflow:hidden;}
+.about-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--gold),var(--teal));}
+.about-ava{width:100px;height:100px;border-radius:24px;background:linear-gradient(135deg,var(--purple),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:#09090f;margin:0 auto 20px;}
+.about-name{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;margin-bottom:4px;}
+.about-role{font-size:12px;color:var(--gold);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:18px;}
+.about-desc{font-size:15px;color:var(--muted);line-height:1.7;font-weight:300;}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;}
+.stat-n{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--gold);}
+.stat-l{font-size:12px;color:var(--muted);margin-top:4px;}
+.about-info{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;}
+.info-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.info-icon{width:36px;height:36px;border-radius:10px;background:rgba(240,192,64,0.1);border:1px solid rgba(240,192,64,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.info-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;}
+.info-val{font-size:14px;color:var(--text);margin-top:2px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:560px){.opts-grid{grid-template-columns:1fr;}.about-stats{grid-template-columns:1fr 1fr;}.owner-card{grid-template-columns:1fr;text-align:center;}.name-input-wrap{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo">C<span>-</span>H<span>-</span>R</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('home')">Home</button>
+      <button class="nav-tab" onclick="showTab('build')">Build Quiz</button>
+      <button class="nav-tab" onclick="showTab('take')">Take Quiz</button>
+      <button class="nav-tab" onclick="showTab('about')">About</button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-badge">✦ Social Quiz Platform</div>
+      <h1>How Much Do<br>You Know <em>Me?</em></h1>
+      <p>Create your personalised quiz, share a link with friends, and discover who truly knows you best.</p>
+      <div class="step-pills">
+        <div class="pill"><b>01</b> Build your questions</div>
+        <div class="pill"><b>02</b> Generate your link</div>
+        <div class="pill"><b>03</b> Share with friends</div>
+        <div class="pill"><b>04</b> See who knows you</div>
+      </div>
+    </div>
+
+    <div class="owner-card">
+      <div class="owner-avatar">OC</div>
+      <div>
+        <div class="owner-name">Osahon Chris</div>
+        <div class="owner-title">✦ Creator & Owner of C-H-R</div>
+        <div class="owner-bio">The mind behind C-H-R — a platform built to test friendships, spark conversations, and reveal who really pays attention. Osahon Chris created this space for genuine human connection, one question at a time.</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;">
+        <div style="font-size:28px;margin-bottom:12px;">🛠️</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:8px;">Build Your Quiz</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">Add your own questions, options and correct answers. Fully personalised.</div>
+        <button onclick="showTab('build')" style="padding:10px 20px;border-radius:10px;background:var(--gold);color:#09090f;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;border:none;cursor:pointer;">Start Building →</button>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;">
+        <div style="font-size:28px;margin-bottom:12px;">🎯</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:8px;">Take a Quiz</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;">Got a link from a friend? Paste it in and prove how well you know them.</div>
+        <button onclick="showTab('take')" style="padding:10px 20px;border-radius:10px;background:transparent;border:1px solid rgba(240,192,64,0.4);color:var(--gold);font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Take Quiz →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILD -->
+  <div class="page" id="page-build">
+    <div class="section-title">Build Your Quiz</div>
+    <div class="section-sub">Add questions about yourself. Each question needs 4 options and a correct answer.</div>
+    <div id="questions-wrap"></div>
+    <button class="add-btn" onclick="addQuestion()">+ Add Question</button>
+
+    <div class="gen-box">
+      <div class="section-title">Generate Your Link</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:18px;font-weight:300;">Enter the name friends will see when they take your quiz.</div>
+      <div class="name-input-wrap">
+        <input class="gen-name-in" id="ownerNameIn" placeholder="Your name (e.g. Chris)" />
+        <button class="gen-btn" onclick="generateLink()">Generate Link</button>
+      </div>
+      <div class="link-box" id="linkBox"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy Link</button>
+    </div>
+  </div>
+
+  <!-- TAKE QUIZ -->
+  <div class="page" id="page-take">
+    <div id="take-landing">
+      <div class="section-title">Take a Quiz</div>
+      <div class="section-sub">Paste the quiz link or code from your friend below.</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;">
+        <textarea id="linkIn" class="q-input" rows="3" placeholder="Paste your friend's quiz link or quiz code here..."></textarea>
+        <div style="height:14px;"></div>
+        <input id="takerName" class="q-input" placeholder="Your name (so your friend sees who answered)" style="margin-bottom:14px;" />
+        <button onclick="loadQuiz()" class="gen-btn" style="width:100%;padding:14px;">Start Quiz →</button>
+        <div id="load-err" style="color:#ff6b6b;font-size:13px;margin-top:12px;display:none;"></div>
+      </div>
+    </div>
+
+    <div id="take-quiz" style="display:none;">
+      <div class="quiz-hero">
+        <div class="quiz-from" id="quiz-from-label"></div>
+        <div class="quiz-h">How well do you know <span id="quiz-owner-name"></span>?</div>
+        <div class="quiz-sub">Answer honestly — no cheating allowed.</div>
+      </div>
+      <div class="progress-row"><span class="progress-label">Progress</span><span class="progress-frac" id="qz-frac">1/5</span></div>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:20%"></div></div>
+      <div class="qz-card">
+        <div class="qz-num" id="qz-num"></div>
+        <div class="qz-text" id="qz-text"></div>
+        <div class="options" id="qz-opts"></div>
+      </div>
+      <div class="qz-nav">
+        <button class="qz-back" onclick="qzBack()">← Back</button>
+        <button class="qz-next" id="qz-next" onclick="qzNext()" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <div id="take-result" style="display:none;">
+      <div class="result-box">
+        <div class="result-icon" id="res-icon"></div>
+        <div class="result-score" id="res-score"></div>
+        <div class="result-total" id="res-total"></div>
+        <div class="result-msg" id="res-msg"></div>
+        <div class="result-sub" id="res-sub"></div>
+        <div class="breakdown" id="res-breakdown">
+          <h3>Question Breakdown</h3>
+          <div id="br-rows"></div>
+        </div>
+        <button class="retake-btn" onclick="retake()">↺ Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="page" id="page-about">
+    <div class="about-wrap">
+      <div class="about-banner">
+        <div class="about-ava">OC</div>
+        <div class="about-name">Osahon Chris</div>
+        <div class="about-role">✦ Creator & Owner of C-H-R ✦</div>
+        <div class="about-desc">Osahon Chris is the visionary behind C-H-R — a platform that turns friendship into a game, curiosity into connection, and questions into memories. He built this to bring people closer, one honest answer at a time. If you're here, someone cares enough about you to test your knowledge of them. That's a beautiful thing.</div>
+      </div>
+      <div class="about-stats">
+        <div class="stat-card"><div class="stat-n">∞</div><div class="stat-l">Questions possible</div></div>
+        <div class="stat-card"><div class="stat-n">100%</div><div class="stat-l">Personalised</div></div>
+        <div class="stat-card"><div class="stat-n">0</div><div class="stat-l">Wrong ways to play</div></div>
+      </div>
+      <div class="about-info">
+        <div class="info-row">
+          <div class="info-icon">👤</div>
+          <div><div class="info-label">Full Name</div><div class="info-val">Osahon Chris</div></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon">🚀</div>
+          <div><div class="info-label">Role</div><div class="info-val">Creator & Owner of C-H-R Platform</div></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon">💡</div>
+          <div><div class="info-label">Mission</div><div class="info-val">To connect people through personalised quizzes</div></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon">🌍</div>
+          <div><div class="info-label">Platform</div><div class="info-val">C-H-R — How Much Do You Know Me?</div></div>
+        </div>
+        <div class="info-row">
+          <div class="info-icon">✦</div>
+          <div><div class="info-label">Philosophy</div><div class="info-val">Real friendships show in the details you notice</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let qCount=0;
+function showTab(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  const tabs=['home','build','take','about'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(t)].classList.add('active');
+}
+function addQuestion(){
+  const i=qCount++;
+  const letters=['A','B','C','D'];
+  const div=document.createElement('div');
+  div.className='q-card';div.id='q-'+i;
+  div.innerHTML=`
+    <button class="remove-btn" onclick="removeQ(${i})" title="Remove">✕</button>
+    <div class="q-label">Question ${document.querySelectorAll('.q-card').length+1}</div>
+    <input class="q-input" placeholder="Type your question here..." id="qt-${i}" style="margin-bottom:14px;" />
+    <div class="opts-grid">
+      ${letters.map((l,j)=>`<div class="opt-input-wrap"><div class="opt-letter">${l}</div><input class="opt-input" placeholder="Option ${l}..." id="o-${i}-${j}" /></div>`).join('')}
+    </div>
+    <div class="correct-row">
+      <label>Correct answer:</label>
+      <select class="correct-select" id="ca-${i}">
+        ${letters.map((l,j)=>`<option value="${j}">${l}</option>`).join('')}
+      </select>
+    </div>`;
+  document.getElementById('questions-wrap').appendChild(div);
+  renumberQs();
+}
+function removeQ(i){const el=document.getElementById('q-'+i);if(el)el.remove();renumberQs();}
+function renumberQs(){document.querySelectorAll('.q-card').forEach((c,i)=>{c.querySelector('.q-label').textContent='Question '+(i+1);});}
+function getQuestions(){
+  const qs=[];
+  document.querySelectorAll('.q-card').forEach(c=>{
+    const id=c.id.split('-')[1];
+    const text=document.getElementById('qt-'+id)?.value.trim();
+    if(!text)return;
+    const opts=[0,1,2,3].map(j=>document.getElementById('o-'+id+'-'+j)?.value.trim()||'');
+    const correct=parseInt(document.getElementById('ca-'+id)?.value||0);
+    qs.push({text,opts,correct});
+  });
+  return qs;
+}
+function generateLink(){
+  const name=document.getElementById('ownerNameIn').value.trim();
+  if(!name){alert('Please enter your name first.');return;}
+  const qs=getQuestions();
+  if(qs.length===0){alert('Please add at least one question.');return;}
+  const data={name,qs};
+  const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const link=window.location.href.split('?')[0]+'?quiz='+encoded;
+  document.getElementById('linkBox').style.display='block';
+  document.getElementById('linkBox').textContent=link;
+  document.getElementById('copyBtn').style.display='inline-block';
+  window._generatedLink=link;
+}
+function copyLink(){
+  if(window._generatedLink){
+    navigator.clipboard.writeText(window._generatedLink).then(()=>{
+      document.getElementById('copyBtn').textContent='Copied! ✓';
+      setTimeout(()=>document.getElementById('copyBtn').textContent='Copy Link',2000);
+    }).catch(()=>{alert('Copy this link:\n\n'+window._generatedLink);});
+  }
+}
+let tQuiz=null,tCurrent=0,tAnswers=[],tName='';
+function loadQuiz(){
+  const raw=document.getElementById('linkIn').value.trim();
+  tName=document.getElementById('takerName').value.trim()||'You';
+  const err=document.getElementById('load-err');err.style.display='none';
+  let encoded=raw.includes('?quiz=')?raw.split('?quiz=')[1]:raw;
+  try{
+    const decoded=decodeURIComponent(escape(atob(encoded)));
+    tQuiz=JSON.parse(decoded);
+    if(!tQuiz.qs||!tQuiz.qs.length)throw new Error();
+    tCurrent=0;tAnswers=new Array(tQuiz.qs.length).fill(null);
+    document.getElementById('quiz-from-label').textContent='Quiz by '+tQuiz.name;
+    document.getElementById('quiz-owner-name').textContent=tQuiz.name;
+    document.getElementById('take-landing').style.display='none';
+    document.getElementById('take-quiz').style.display='block';
+    renderQz();
+  }catch(e){err.textContent='Invalid quiz link or code. Please check and try again.';err.style.display='block';}
+}
+function renderQz(){
+  const q=tQuiz.qs[tCurrent],total=tQuiz.qs.length;
+  document.getElementById('qz-frac').textContent=(tCurrent+1)+'/'+total;
+  document.getElementById('prog-fill').style.width=(((tCurrent+1)/total)*100)+'%';
+  document.getElementById('qz-num').textContent='Question '+String(tCurrent+1).padStart(2,'0');
+  document.getElementById('qz-text').textContent=q.text;
+  const letters=['A','B','C','D'],optsEl=document.getElementById('qz-opts');
+  optsEl.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    if(!o)return;
+    const d=document.createElement('div');d.className='opt'+(tAnswers[tCurrent]===i?' selected':'');
+    d.innerHTML=`<div class="opt-l">${letters[i]}</div><div class="opt-t">${o}</div>`;
+    d.onclick=()=>{tAnswers[tCurrent]=i;renderQz();};
+    optsEl.appendChild(d);
+  });
+  document.getElementById('qz-next').disabled=tAnswers[tCurrent]===null;
+  document.getElementById('qz-next').textContent=tCurrent===tQuiz.qs.length-1?'See Results ✦':'Continue →';
+}
+function qzNext(){if(tAnswers[tCurrent]===null)return;if(tCurrent<tQuiz.qs.length-1){tCurrent++;renderQz();}else showResult();}
+function qzBack(){if(tCurrent>0){tCurrent--;renderQz();}}
+function showResult(){
+  document.getElementById('take-quiz').style.display='none';
+  document.getElementById('take-result').style.display='block';
+  const total=tQuiz.qs.length;
+  const correct=tAnswers.filter((a,i)=>a===tQuiz.qs[i].correct).length;
+  const pct=Math.round((correct/total)*100);
+  const icon=pct===100?'🏆':pct>=80?'🔥':pct>=60?'😊':pct>=40?'🤔':pct>=20?'🙈':'😅';
+  const msgs=['Do you even know them?','Hmm... keep trying!','Not bad at all!','You know them well!','You really know them!','You know them inside out!'];
+  const subs=['You might want to spend more time with '+tQuiz.name+'.','A few more conversations and you will get there.','You caught some of the details — not bad!','You pay attention. '+tQuiz.name+' would be pleased.','Impressive! You clearly care about the details.','Nobody knows '+tQuiz.name+' better than you. Literally.'];
+  const mi=pct===100?5:pct>=80?4:pct>=60?3:pct>=40?2:pct>=20?1:0;
+  document.getElementById('res-icon').textContent=icon;
+  document.getElementById('res-score').textContent=pct+'%';
+  document.getElementById('res-total').textContent=correct+' out of '+total+' correct';
+  document.getElementById('res-msg').textContent=msgs[mi];
+  document.getElementById('res-sub').textContent=subs[mi];
+  const br=document.getElementById('br-rows');br.innerHTML='';
+  tQuiz.qs.forEach((q,i)=>{
+    const isCorrect=tAnswers[i]===q.correct;
+    const row=document.createElement('div');row.className='br-row';
+    row.innerHTML=`<div class="br-q">${q.text}</div><div class="br-badge ${isCorrect?'correct':'wrong'}">${isCorrect?'✓ Correct':'✗ Wrong'}</div>`;
+    br.appendChild(row);
+  });
+}
+function retake(){tCurrent=0;tAnswers=new Array(tQuiz.qs.length).fill(null);document.getElementById('take-result').style.display='none';document.getElementById('take-quiz').style.display='block';renderQz();}
+(function(){const p=new URLSearchParams(window.location.search);const q=p.get('quiz');if(q){showTab('take');document.getElementById('linkIn').value=q;}})();
+addQuestion();
+</script>
+</body>
+</html>
